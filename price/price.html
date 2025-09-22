@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SkillCraft Task 04 — Product Extractor (HTML/CSS)</title>
+  <style>
+    /* Simple modern styling */
+    :root{
+      --bg:#0f1724;
+      --card:#121827;
+      --accent:#10b981;
+      --muted:#9aa4b2;
+      --glass: rgba(255,255,255,0.03);
+      --radius:14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#071029 0%, #08111b 60%);
+      color:#e6eef6;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      gap:24px;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:1100px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:18px;
+      padding:28px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.7);
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:20px;
+    }
+
+    header{
+      grid-column: 1 / -1;
+      display:flex;
+      gap:16px;
+      align-items:center;
+    }
+
+    .logo{
+      width:64px;
+      height:64px;
+      border-radius:12px;
+      background:linear-gradient(135deg,#0ea5a1,#6366f1);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      color:white;
+      box-shadow: 0 6px 18px rgba(99,102,241,0.18);
+      font-size:18px;
+    }
+
+    h1{margin:0;font-size:18px;letter-spacing:0.6px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    /* Left column (input & results) */
+    .left{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      min-height:420px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+    textarea{
+      width:100%;
+      min-height:220px;
+      resize:vertical;
+      padding:12px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.04);
+      background:var(--glass);
+      color:inherit;
+      font-family:var(--mono);
+      font-size:13px;
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      background:linear-gradient(180deg,#0ea5a1,#059669);
+      color:white;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    .btn.secondary{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.06);
+      color:var(--muted);
+    }
+
+    .result{
+      margin-top:8px;
+      padding:10px;
+      border-radius:8px;
+      background:rgba(255,255,255,0.02);
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    /* Right column (options & preview) */
+    .right{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      align-items:stretch;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+      border-radius:12px;
+      padding:14px;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .card h3{
+      margin:0 0 8px 0;
+      font-size:14px;
+    }
+    .selector-input{
+      width:100%;
+      padding:8px 10px;
+      border-radius:8px;
+      background:transparent;
+      border:1px dashed rgba(255,255,255,0.03);
+      color:inherit;
+      font-family:var(--mono);
+      font-size:13px;
+    }
+
+    .preview-list{
+      max-height:260px;
+      overflow:auto;
+      margin-top:8px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .preview-item{
+      padding:8px;
+      border-radius:8px;
+      background:rgba(0,0,0,0.25);
+      font-size:13px;
+    }
+
+    footer{
+      grid-column:1 / -1;
+      display:flex;
+      gap:12px;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:6px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    @media (max-width:980px){
+      .wrap{grid-template-columns:1fr; padding:18px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <div class="logo">SC</div>
+      <div>
+        <h1>SkillCraft — Task 04: Product extractor</h1>
+        <p class="lead">Paste product HTML or product-list portion of a page, configure selectors, then extract and download CSV.</p>
+      </div>
+    </header>
+
+    <section class="left">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Input HTML</strong>
+        <small style="color:var(--muted)">Tip: you can copy the product list HTML or specific product tiles</small>
+      </div>
+
+      <label for="htmlInput">Paste HTML here</label>
+      <textarea id="htmlInput" placeholder="Paste the product page HTML or a fragment containing product cards..."></textarea>
+
+      <div class="controls">
+        <button class="btn" id="extractBtn">Extract products</button>
+        <button class="btn secondary" id="clearBtn">Clear</button>
+        <button class="btn secondary" id="loadSample">Load sample</button>
+        <button class="btn" id="downloadCsv" style="display:none">Download CSV</button>
+      </div>
+
+      <div class="result" id="status">No extraction yet — paste HTML and click <strong>Extract products</strong>.</div>
+    </section>
+
+    <aside class="right">
+      <div class="card">
+        <h3>Selectors (edit to match site)</h3>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div>
+            <label for="productSelector">Product container selector</label>
+            <input id="productSelector" class="selector-input" value=".product, .product-item, .product-card, .item" />
+          </div>
+          <div>
+            <label for="titleSelector">Title selector</label>
+            <input id="titleSelector" class="selector-input" value="h2.product-title, h3, .title, .product-name" />
+          </div>
+          <div>
+            <label for="priceSelector">Price selector</label>
+            <input id="priceSelector" class="selector-input" value=".price, .product-price, .selling-price" />
+          </div>
+          <div>
+            <label for="ratingSelector">Rating selector (optional)</label>
+            <input id="ratingSelector" class="selector-input" value=".rating, .stars" />
+          </div>
+          <div>
+            <label for="linkSelector">Link selector (anchor inside card)</label>
+            <input id="linkSelector" class="selector-input" value="a" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Preview (first 12)</h3>
+        <div class="preview-list" id="previewList">
+          <div style="color:var(--muted)">No preview yet.</div>
+        </div>
+      </div>
+    </aside>
+
+    <footer>
+      <div>Created for SkillCraft — Task 04</div>
+      <div>Outputs: CSV (Name, Price, Rating, Link)</div>
+    </footer>
+  </div>
+
+  <script>
+    // Utilities
+    function qsAll(el, selector){
+      try { return Array.from(el.querySelectorAll(selector)); } catch(e) { return []; }
+    }
+    function getText(el, fallback=''){ return el ? (el.textContent||'').trim() : fallback; }
+    function extractPrice(text){
+      if(!text) return '';
+      // simple cleanup: keep digits, ., comma, currency symbols
+      return text.replace(/\\s+/g,' ').replace(/[^0-9.,₹$£€-]/g,'').trim();
+    }
+    function csvEscape(value){
+      if(value == null) return '';
+      const v = String(value).replace(/"/g, '""');
+      if(v.includes(',') || v.includes('\\n') || v.includes('"')) return "${v}";
+      return v;
+    }
+
+    const htmlInput = document.getElementById('htmlInput');
+    const extractBtn = document.getElementById('extractBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const loadSample = document.getElementById('loadSample');
+    const status = document.getElementById('status');
+    const previewList = document.getElementById('previewList');
+    const downloadCsv = document.getElementById('downloadCsv');
+
+    // extraction logic
+    function extractProductsFromHtml(html, selectors){
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+
+      // find product containers
+      let containers = [];
+      const prodSel = selectors.productSelector.split(',').map(s=>s.trim()).filter(Boolean).join(',');
+      if(prodSel) containers = qsAll(doc, prodSel);
+
+      // fallback: if nothing matched, try using common card classes or top-level repeated elements
+      if(containers.length === 0){
+        // try items with role=article or data-product
+        containers = qsAll(doc, '[role="article"], [data-product], .card, .tile');
+      }
+
+      // If still none, try to treat single product page (no list)
+      if(containers.length === 0){
+        // create a single virtual container with the body
+        containers = [doc.body];
+      }
+
+      const results = containers.map(container=>{
+        // title
+        let title = '';
+        const titleSel = selectors.titleSelector.split(',').map(s=>s.trim()).filter(Boolean);
+        for(const s of titleSel){
+          const el = container.querySelector(s);
+          if(el){ title = getText(el); break; }
+        }
+        if(!title){
+          // fallback: look for meta og:title or <title> element
+          const og = doc.querySelector('meta[property="og:title"]');
+          if(og && og.content) title = og.content.trim();
+          else if(doc.title) title = doc.title.trim();
+        }
+
+        // price
+        let price = '';
+        const priceSel = selectors.priceSelector.split(',').map(s=>s.trim()).filter(Boolean);
+        for(const s of priceSel){
+          const el = container.querySelector(s);
+          if(el){ price = extractPrice(getText(el)); break; }
+        }
+
+        // rating
+        let rating = '';
+        const ratingSel = selectors.ratingSelector.split(',').map(s=>s.trim()).filter(Boolean);
+        for(const s of ratingSel){
+          if(!s) continue;
+          const el = container.querySelector(s);
+          if(el){ rating = getText(el); break; }
+        }
+
+        // link
+        let link = '';
+        try{
+          const linkEl = container.querySelector(selectors.linkSelector) || container.querySelector('a');
+          if(linkEl && linkEl.getAttribute){
+            link = linkEl.getAttribute('href') || '';
+          }
+        }catch(e){ link = ''; }
+
+        return {
+          title: title || '',
+          price: price || '',
+          rating: rating || '',
+          link: link || ''
+        };
+      });
+
+      return results;
+    }
+
+    function buildCSV(rows){
+      const headers = ['Name','Price','Rating','Link'];
+      const lines = [headers.map(csvEscape).join(',')];
+      for(const r of rows){
+        lines.push([csvEscape(r.title), csvEscape(r.price), csvEscape(r.rating), csvEscape(r.link)].join(','));
+      }
+      return lines.join('\\n');
+    }
+
+    function downloadFile(filename, content){
+      const blob = new Blob([content], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function showPreview(rows){
+      previewList.innerHTML = '';
+      if(rows.length === 0){
+        previewList.innerHTML = '<div style="color:var(--muted)">No products found.</div>';
+        return;
+      }
+      rows.slice(0,12).forEach((r, i)=>{
+        const d = document.createElement('div');
+        d.className = 'preview-item';
+        d.innerHTML = `<strong>${i+1}. ${escapeHtml(r.title || '(no title)')}</strong>
+                       <div style="font-size:12px;color:var(--muted);margin-top:6px">
+                         Price: ${escapeHtml(r.price || '-')} • Rating: ${escapeHtml(r.rating || '-')} • Link: ${escapeHtml(r.link || '-')}
+                       </div>`;
+        previewList.appendChild(d);
+      });
+    }
+
+    function escapeHtml(str){
+      if(!str) return '';
+      return str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    }
+
+    extractBtn.addEventListener('click', ()=>{
+      const html = htmlInput.value.trim();
+      if(!html){
+        status.innerText = 'Please paste HTML to extract from.';
+        return;
+      }
+      status.innerText = 'Parsing HTML...';
+      const selectors = {
+        productSelector: document.getElementById('productSelector').value || '',
+        titleSelector: document.getElementById('titleSelector').value || '',
+        priceSelector: document.getElementById('priceSelector').value || '',
+        ratingSelector: document.getElementById('ratingSelector').value || '',
+        linkSelector: document.getElementById('linkSelector').value || 'a'
+      };
+
+      try{
+        const rows = extractProductsFromHtml(html, selectors);
+
+        // filter empty rows (no title and no price)
+        const filtered = rows.filter(r=> (r.title && r.title.length>0) || (r.price && r.price.length>0) );
+
+        showPreview(filtered);
+
+        if(filtered.length === 0){
+          status.innerText = 'No product-like items found. Try adjusting selectors.';
+          downloadCsv.style.display = 'none';
+        } else {
+          status.innerText = Found ${filtered.length} product(s). Preview shown. Click "Download CSV" to save.;
+          downloadCsv.style.display = 'inline-block';
+          downloadCsv.onclick = ()=>{
+            const csv = buildCSV(filtered);
+            const filename = products_${new Date().toISOString().slice(0,19).replaceAll(':','-')}.csv;
+            downloadFile(filename, csv);
+          };
+        }
+      }catch(e){
+        status.innerText = 'Error parsing HTML: ' + (e && e.message ? e.message : e);
+        downloadCsv.style.display = 'none';
+      }
+    });
+
+    clearBtn.addEventListener('click', ()=>{
+      htmlInput.value = '';
+      previewList.innerHTML = '<div style="color:var(--muted)">No preview yet.</div>';
+      status.innerText = 'Cleared input.';
+      downloadCsv.style.display = 'none';
+    });
+
+    // sample HTML for quick test
+    loadSample.addEventListener('click', ()=>{
+      const sample = `
+<div class="product-list">
+  <div class="product-item">
+    <a href="/p/123"><h3 class="product-name">Wireless Headphones X1</h3></a>
+    <div class="product-price">₹2,499</div>
+    <div class="rating">4.3 out of 5</div>
+  </div>
+
+  <div class="product-item">
+    <a href="/p/456"><h3 class="product-name">Smartwatch Pro</h3></a>
+    <div class="product-price">₹4,999</div>
+    <div class="rating">4.6 out of 5</div>
+  </div>
+</div>
+`;
+      htmlInput.value = sample.trim();
+      status.innerText = 'Sample loaded — click Extract products.';
+    });
+
+    // small helper: support ctrl+enter to extract
+    htmlInput.addEventListener('keydown', (e)=>{
+      if(e.ctrlKey && e.key === 'Enter'){ extractBtn.click(); }
+    });
+
+  </script>
+</body>
+</html>
